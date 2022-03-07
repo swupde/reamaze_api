@@ -9,6 +9,7 @@ require "reamaze_api/contact"
 require "reamaze_api/conversation"
 require "reamaze_api/message"
 
+
 module ReamazeAPI
   # Public: Configuration class
   Config = Struct.new(:brand, :login, :token, :exceptions)

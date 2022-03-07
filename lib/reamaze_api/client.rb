@@ -1,10 +1,14 @@
-require "faraday_middleware"
+# require "faraday_middleware"
+
+require "faraday"
+require 'faraday/net_http_persistent'
 require "uri"
+
 
 module ReamazeAPI
   class Client
     # Raises a ReamazeAPI::Error for any HTTP response code 400-599.
-    class RaiseErrorMiddleware < Faraday::Response::Middleware
+    class RaiseErrorMiddleware < Faraday::Response
       private
 
       # Private: Raises a ReamazeAPI::Error for any HTTP response code
@@ -48,11 +52,14 @@ module ReamazeAPI
       @url = URI.parse(API_URL % { brand: brand })
 
       @http = Faraday.new(url: @url, ssl: { verify: true }) do |builder|
+        builder.adapter :net_http_persistent, pool_size: 5 do |http|
+            # yields Net::HTTP::Persistent
+            http.idle_timeout = 100
+          end
         builder.request    :json
         builder.response   :json
         builder.use        RaiseErrorMiddleware
-        builder.adapter    Faraday.default_adapter
-        builder.basic_auth login, token
+        builder.request   :authorization, :basic, login, token
 
         yield builder if block_given?
       end

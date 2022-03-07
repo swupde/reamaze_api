@@ -1,3 +1,5 @@
+require 'faraday/net_http_persistent'
+
 module ReamazeAPI
   module Testing
     # Public: Initializes a ReamazeAPI::Client instance using the Faraday test
@@ -22,11 +24,13 @@ module ReamazeAPI
       stubs.instance_exec(&block)
 
       ReamazeAPI.new do |faraday|
-        faraday.builder.swap(
-          Faraday::Adapter::NetHttp,
-          Faraday::Adapter::Test,
-          stubs
-        )
+        #faraday.builder.swap(
+#           Faraday::Adapter::NetHttpPersistent,
+#           Faraday::Adapter::Test,
+#           stubs
+#         )
+        faraday.builder.delete Faraday::Adapter::NetHttpPersistent
+        faraday.builder.adapter Faraday::Adapter::Test, :stubs
       end
     end
   end

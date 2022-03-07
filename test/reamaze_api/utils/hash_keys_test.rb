@@ -1,4 +1,5 @@
 require "test_helper"
+require 'reamaze_api/utils/hash_keys'
 
 describe ReamazeAPI::Utils::HashKeys do
   describe "::deep_symbolize_keys" do
