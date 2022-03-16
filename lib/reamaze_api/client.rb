@@ -51,7 +51,9 @@ module ReamazeAPI
     def initialize(brand:, login:, token:)
       @url = URI.parse(API_URL % { brand: brand })
 
-      @http = Faraday.new(url: @url) do |builder|
+      headers = { Faraday::Request::Authorization::KEY => Faraday::Utils.basic_header_from(login, token) }
+      
+      @http = Faraday.new(url: @url, ssl: { verify: true }, headers: headers) do |builder|
         builder.request    :json
         builder.response   :json
         builder.use        RaiseErrorMiddleware
@@ -60,7 +62,6 @@ module ReamazeAPI
           # yields Net::HTTP
           http.idle_timeout = 100
         end
-
         yield builder if block_given?
       end
     end
