@@ -51,15 +51,15 @@ module ReamazeAPI
     def initialize(brand:, login:, token:)
       @url = URI.parse(API_URL % { brand: brand })
 
-      @http = Faraday.new(url: @url, ssl: { verify: true }) do |builder|
-        builder.adapter :net_http_persistent, pool_size: 5 do |http|
-            # yields Net::HTTP::Persistent
-            http.idle_timeout = 100
-          end
+      @http = Faraday.new(url: @url) do |builder|
         builder.request    :json
         builder.response   :json
         builder.use        RaiseErrorMiddleware
         builder.request   :authorization, :basic, login, token
+        builder.adapter :net_http do |http|
+          # yields Net::HTTP
+          http.idle_timeout = 100
+        end
 
         yield builder if block_given?
       end
