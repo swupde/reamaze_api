@@ -58,10 +58,7 @@ module ReamazeAPI
         builder.response   :json
         builder.use        RaiseErrorMiddleware
         # builder.request   :authorization, :basic, login, token
-        builder.adapter :net_http do |http|
-          # yields Net::HTTP
-          http.idle_timeout = 100
-        end
+        builder.adapter :net_http_persistent
         yield builder if block_given?
       end
     end
