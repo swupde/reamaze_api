@@ -1,29 +1,28 @@
-require "reamaze_api/utils/hash_keys"
+# frozen_string_literal: true
+
+require_relative "utils/hash_keys"
 
 module ReamazeAPI
   module Utils
-    extend self
+    module_function
 
-    # Public: Deep-symbolize keys in the given Hash.
+    # Recursively symbolizes all keys in the given hash.
     #
-    # hash - a Hash instance
-    #
-    # Returns a Hash.
+    # @param hash [Hash] Input hash with any key types
+    # @return [Hash] New hash with all keys converted to symbols
     def symbolize_hash(hash)
       HashKeys.deep_symbolize_keys(hash)
-      # hash.deep_symbolize_keys
     end
 
-    # Public: Hash used for error responses.
+    # Builds a standardized error response hash.
     #
-    # exception - An Exception instance
-    #
-    # Returns a Hash.
+    # @param exception [Exception] The exception to wrap
+    # @return [Hash] Error response with :success and :payload keys
     def error_hash(exception)
       {
         success: false,
         payload: {
-          error:   exception.class.name,
+          error: exception.class.name,
           message: exception.message
         }
       }

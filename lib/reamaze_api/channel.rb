@@ -1,33 +1,24 @@
+# frozen_string_literal: true
+
 module ReamazeAPI
+  # Channel resource for managing support channels.
+  # @see https://www.reamaze.com/api/get_channels
   class Channel < Resource
-    # Public: Retrieves channels.
+    # Lists all channels.
     #
-    # params - Hash of parameters to pass to the API
-    #
-    # API Routes
-    #
-    #   GET /channels
-    #
-    # See also: https://www.reamaze.com/api/get_channels
-    #
-    # Returns a Hash.
+    # @param params [Hash] Query parameters
+    # @option params [Boolean] :auto_paginate Fetch all pages automatically
+    # @return [Hash] Response with :success and :payload keys
     def all(params = {})
-      paginate "/channels", :channels, params
+      paginate("/channels", :channels, params)
     end
 
-    # Public: Retrieve a specific channel.
+    # Retrieves a single channel.
     #
-    # slug - Channel slug
-    #
-    # API Routes
-    #
-    #   GET /channels/{slug}
-    #
-    # See also: https://www.reamaze.com/api/get_channel
-    #
-    # Returns a Hash.
+    # @param slug [String] Channel slug
+    # @return [Hash] Response with :success and :payload keys
     def find(slug)
-      get "/channels/#{slug}"
+      get("/channels/#{slug}")
     end
   end
 end

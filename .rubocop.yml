@@ -1,0 +1,51 @@
+require:
+  - rubocop-minitest
+  - rubocop-rake
+
+AllCops:
+  TargetRubyVersion: 3.1
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+    - 'pkg/**/*'
+
+# Prefer compact style for single-line methods
+Style/EmptyMethod:
+  EnforcedStyle: compact
+
+# Allow longer lines in tests
+Layout/LineLength:
+  Max: 120
+  Exclude:
+    - 'test/**/*'
+
+# Gem dependencies go in gemspec
+Gemspec/DevelopmentDependencies:
+  Enabled: false
+
+# Allow longer blocks in tests
+Metrics/BlockLength:
+  Exclude:
+    - 'test/**/*'
+    - '*.gemspec'
+
+# Allow longer methods where needed
+Metrics/MethodLength:
+  Max: 20
+  Exclude:
+    - 'test/**/*'
+
+# Documentation is optional for tests
+Style/Documentation:
+  Exclude:
+    - 'test/**/*'
+
+# Prefer explicit hash value syntax
+Style/HashSyntax:
+  EnforcedShorthandSyntax: either
+
+# Frozen string literal is required
+Style/FrozenStringLiteralComment:
+  Enabled: true
+  EnforcedStyle: always

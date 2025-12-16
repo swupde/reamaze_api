@@ -1,54 +1,42 @@
-require "reamaze_api/version"
-require "reamaze_api/utils"
-require "reamaze_api/error"
-require "reamaze_api/client"
-require "reamaze_api/resource"
-require "reamaze_api/article"
-require "reamaze_api/channel"
-require "reamaze_api/contact"
-require "reamaze_api/conversation"
-require "reamaze_api/message"
+# frozen_string_literal: true
 
+require_relative "reamaze_api/version"
+require_relative "reamaze_api/utils"
+require_relative "reamaze_api/error"
+require_relative "reamaze_api/client"
+require_relative "reamaze_api/resource"
+require_relative "reamaze_api/article"
+require_relative "reamaze_api/channel"
+require_relative "reamaze_api/contact"
+require_relative "reamaze_api/conversation"
+require_relative "reamaze_api/message"
 
 module ReamazeAPI
-  # Public: Configuration class
-  Config = Struct.new(:brand, :login, :token, :exceptions)
+  # Configuration struct for API credentials
+  Config = Struct.new(:brand, :login, :token, :exceptions, keyword_init: true)
 
-  # Public: Optional default configuration used to authenticate with the
-  # Reamaze API.
-  #
-  # Yields the Config instance if a block is given.
-  #
-  # Returns a Config instance.
-  def self.config
-    @config ||= Config.new
-    yield @config if block_given?
-    @config
-  end
+  class << self
+    # Returns the global configuration instance.
+    # Yields the config if a block is given.
+    def config
+      @config ||= Config.new
+      yield @config if block_given?
+      @config
+    end
 
-  # Public: Initializes a new API Client instance.
-  #
-  # **credentials - Credentials used with the Reamaze API (optional)
-  #                 :brand - Brand name (subdomain from your Reamaze URL)
-  #                 :login - Reamaze login
-  #                 :token - Reamaze API token
-  # block         - Optional block that yields a Faraday::Connection instance
-  #                 (for customizing middleware, headers, etc)
-  #
-  # The credentials passed to the API can be configured globally via
-  # `ReamazeAPI.config` or passed to this method. Credentials passed directly
-  # to this method take precedence over those configured globally.
-  #
-  # Raises ArgumentError if a brand, login or token cannot be found.
-  #
-  # Returns a ReamazeAPI::Client instance.
-  def self.new(**credentials, &block)
-    params = {
-      brand: credentials.fetch(:brand) { config.brand },
-      login: credentials.fetch(:login) { config.login },
-      token: credentials.fetch(:token) { config.token },
-    }
-
-    Client.new(**params, &block)
+    # Creates a new API client instance.
+    #
+    # Credentials can be passed directly or configured globally via `.config`.
+    # Direct credentials take precedence over global configuration.
+    #
+    # @param brand [String] Brand name (subdomain from your Reamaze URL)
+    # @param login [String] Reamaze login email
+    # @param token [String] Reamaze API token
+    # @yield [Faraday::Connection] Optional block for customizing the HTTP client
+    # @return [ReamazeAPI::Client]
+    # @raise [ArgumentError] if required credentials are missing
+    def new(brand: config.brand, login: config.login, token: config.token, &block)
+      Client.new(brand:, login:, token:, &block)
+    end
   end
 end

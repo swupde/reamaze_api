@@ -1,87 +1,52 @@
+# frozen_string_literal: true
+
 module ReamazeAPI
+  # Knowledge base article resource.
+  # @see https://www.reamaze.com/api/get_articles
   class Article < Resource
-    # Public: Retrieves KB articles.
+    # Lists all articles, optionally filtered by topic.
     #
-    # params - Hash of parameters to pass to the API
-    #
-    # API Routes
-    #
-    #   GET /articles
-    #   GET /topics/{slug}/articles
-    #
-    # See also: https://www.reamaze.com/api/get_articles
-    #
-    # Returns a Hash.
+    # @param params [Hash] Query parameters
+    # @option params [String] :topic Filter by topic slug
+    # @option params [Boolean] :auto_paginate Fetch all pages automatically
+    # @return [Hash] Response with :success and :payload keys
     def all(params = {})
       params = Utils.symbolize_hash(params)
-      url    = articles_path(params.delete(:topic))
-
-      paginate url, :articles, params
+      path = articles_path(params.delete(:topic))
+      paginate(path, :articles, params)
     end
 
-    # Public: Retrieves a specific KB article.
+    # Retrieves a single article.
     #
-    # slug - Article slug
-    #
-    # API Routes
-    #
-    #   GET /articles/{slug}
-    #
-    # See also: https://www.reamaze.com/api/get_article
-    #
-    # Returns a Hash.
+    # @param slug [String] Article slug
+    # @return [Hash] Response with :success and :payload keys
     def find(slug)
-      get "/articles/#{slug}"
+      get("/articles/#{slug}")
     end
 
-    # Public: Create a new KB article.
+    # Creates a new article.
     #
-    # params - Hash of parameters to pass to the API
-    #
-    # API Routes
-    #
-    #   POST /articles (no topic)
-    #   POST /topics/{slug}/articles
-    #
-    # See also: https://www.reamaze.com/api/post_article
-    #
-    # Returns a Hash.
+    # @param params [Hash] Article attributes
+    # @option params [String] :topic Optional topic slug
+    # @return [Hash] Response with :success and :payload keys
     def create(params)
       params = Utils.symbolize_hash(params)
-
-      post articles_path(params.delete(:topic)), params
+      post(articles_path(params.delete(:topic)), params)
     end
 
-    # Public: Update an existing KB article.
+    # Updates an existing article.
     #
-    # slug   - Article slug
-    # params - Hash of parameters to pass to the API
-    #
-    # API Routes
-    #
-    #   PUT /articles/{slug}
-    #
-    # See also: https://www.reamaze.com/api/put_article
-    #
-    # Returns a Hash.
+    # @param slug [String] Article slug
+    # @param params [Hash] Article attributes to update
+    # @return [Hash] Response with :success and :payload keys
     def update(slug, params)
-      put "/articles/#{slug}", params
+      put("/articles/#{slug}", params)
     end
 
     private
 
-    # Private: Articles API path. If a topic slug is supplied the returned
-    # path is prefixed with "/topic/#{topic}".
-    #
-    # topic_slug - The topic slug
-    #
-    # Returns a String.
     def articles_path(topic_slug = nil)
-      if topic_slug
-        "/topics/#{topic_slug}/articles"
-      else
-        "/articles"
-      end
+      topic_slug ? "/topics/#{topic_slug}/articles" : "/articles"
     end
   end
 end

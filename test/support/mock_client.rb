@@ -1,36 +1,29 @@
-require 'faraday/net_http_persistent'
+# frozen_string_literal: true
+
+require "faraday/net_http_persistent"
 
 module ReamazeAPI
   module Testing
-    # Public: Initializes a ReamazeAPI::Client instance using the Faraday test
-    # adapter. The given block is used to stub API requests.
+    # Creates a mock client for testing with stubbed HTTP responses.
     #
-    # block - A block to pass to a Faraday::Adapter::Test::Stubs instance
+    # @yield Block passed to Faraday::Adapter::Test::Stubs for defining stubs
+    # @return [ReamazeAPI::Client] Client configured with test adapter
     #
-    # Example
-    #
+    # @example
     #   client = ReamazeAPI::Testing.mock_client do
     #     get "/api/v1/conversations" do |env|
-    #       [200, {}, "{...}"]
+    #       [200, {}, '{"conversations": []}']
     #     end
     #   end
     #
     #   client.conversations.all # hits the mock API
-    #
-    # Returns a ReamazeAPI::Client.
     def self.mock_client(&block)
       stubs = Faraday::Adapter::Test::Stubs.new
-
       stubs.instance_exec(&block)
 
       ReamazeAPI.new do |faraday|
-        #faraday.builder.swap(
-#           Faraday::Adapter::NetHttpPersistent,
-#           Faraday::Adapter::Test,
-#           stubs
-#         )
-        faraday.builder.delete Faraday::Adapter::NetHttpPersistent
-        faraday.builder.adapter Faraday::Adapter::Test, :stubs
+        faraday.builder.delete(Faraday::Adapter::NetHttpPersistent)
+        faraday.builder.adapter(Faraday::Adapter::Test, stubs)
       end
     end
   end

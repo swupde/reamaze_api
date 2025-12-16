@@ -1,11 +1,19 @@
+# frozen_string_literal: true
+
 require "bundler/gem_tasks"
 require "rake/testtask"
-require "rake-tomdoc"
 
-Rake::TestTask.new :test do |test|
-  test.libs << "test"
-  test.pattern = "test/**/*_test.rb"
-  test.verbose = ENV.has_key?("VERBOSE")
+Rake::TestTask.new(:test) do |t|
+  t.libs << "test"
+  t.pattern = "test/**/*_test.rb"
+  t.verbose = ENV.key?("VERBOSE")
+end
+
+begin
+  require "rubocop/rake_task"
+  RuboCop::RakeTask.new
+rescue LoadError
+  # RuboCop not available
 end
 
 task default: :test

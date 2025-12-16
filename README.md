@@ -1,8 +1,12 @@
 # ReamazeAPI
 
-Ruby library for working with the [Reamaze API][].
+[![CI](https://github.com/itspriddle/reamaze_api/actions/workflows/ci.yml/badge.svg)](https://github.com/itspriddle/reamaze_api/actions/workflows/ci.yml)
 
-[Reamaze API]: https://www.reamaze.com/api
+A modern Ruby client for the [Reamaze API](https://www.reamaze.com/api).
+
+## Requirements
+
+- Ruby 3.1+
 
 ## Installation
 
@@ -14,15 +18,21 @@ gem "reamaze_api"
 
 And then execute:
 
-    $ bundle
+```sh
+bundle install
+```
 
 Or install it yourself as:
 
-    $ gem install reamaze_api
+```sh
+gem install reamaze_api
+```
 
 ## Usage
 
-First initialize a new client instance:
+### Basic Setup
+
+Initialize a new client instance with your credentials:
 
 ```ruby
 client = ReamazeAPI.new(
@@ -32,45 +42,51 @@ client = ReamazeAPI.new(
 )
 ```
 
-If you use a single brand in your application, you can configure these
-globally:
+### Global Configuration
+
+If you use a single brand in your application, configure credentials globally:
 
 ```ruby
 ReamazeAPI.config do |c|
-  c.brand = "brand"          # Your Reamaze subdomain
-  c.login = "me@example.com" # Your Reamaze login
-  c.token = "somehash"       # Your Reamaze API token
+  c.brand = "brand"
+  c.login = "me@example.com"
+  c.token = "somehash"
 end
 
-client = ReamazeAPI.new # Authenticate with the defaults provided above
+client = ReamazeAPI.new
 ```
 
-To work with a resource:
+### Working with Resources
 
 ```ruby
+# Articles
 client.articles.all
-client.articles.create(params)
+client.articles.find("article-slug")
+client.articles.create(title: "FAQ", body: "Content...")
+client.articles.update("article-slug", title: "Updated FAQ")
 
+# Channels
 client.channels.all
-client.channels.find(id)
+client.channels.find("channel-slug")
 
-client.contact.all
-client.contact.create
-client.contact.update
+# Contacts
+client.contacts.all
+client.contacts.create(email: "user@example.com", name: "User")
+client.contacts.update("user@example.com", name: "Updated Name")
 
+# Conversations
 client.conversations.all
-client.conversations.find
-client.conversations.create
+client.conversations.find("conversation-slug")
+client.conversations.create(subject: "Help needed", body: "...")
 
+# Messages
 client.messages.all
-client.messages.create
+client.messages.create(conversation_slug: "slug", body: "Reply...")
 ```
 
 ## Pagination
 
-Reamaze paginates responses that return multiple resources (ie: this library's
-`#all` methods), and by default you receive page 1. You can control which page
-to fetch by passing the `:page` parameter:
+Reamaze paginates responses that return multiple resources. By default you receive page 1:
 
 ```ruby
 page1 = client.messages.all
@@ -78,120 +94,94 @@ page2 = client.messages.all(page: 2)
 page3 = client.messages.all(page: 3)
 ```
 
-## Auto-Pagination
+### Auto-Pagination
 
-Auto-pagination allows you to fetch _all_ results without having to manually
-fetch each page. For example, with 3 pages of 30 conversations the following
-would fetch all 90:
+Fetch all results automatically without manually iterating pages:
 
 ```ruby
 conversations = client.conversations.all(auto_paginate: true)
 ```
 
-**Beware of API rate limiting!** If you attempt to auto-paginate with a large
-number of pages you may be rate limited by Reamaze. Make sure to apply filters
-where necessary (eg: `all(auto_paginate: true, for: "me@example.com")`).
+> **Warning:** Be mindful of API rate limiting when auto-paginating large datasets.
+> Apply filters where possible: `all(auto_paginate: true, for: "me@example.com")`
 
-**Errors** If fetching any page is not successful the error will be returned
-and no further pages will be fetched.
+If any page returns an error, the error is returned immediately and no further pages are fetched.
 
-## Customization and Middleware
+## Customization
 
-ReamazeAPI uses the [Faraday][] library for HTTP interactions, and by default,
-Net::HTTP. To configure a different HTTP adapter you can set
-`Faraday.default_adapter`:
+ReamazeAPI uses [Faraday](https://github.com/lostisland/faraday) for HTTP interactions.
+Customize the client by passing a block:
 
 ```ruby
-Faraday.default_adapter = :httpclient
-```
-
-If you need more customization for Faraday, for example, to add additional
-middleware or change request headers, you can call `ReamazeAPI.new` with a
-block:
-
-```ruby
-class MyCoolMiddleware < Faraday::Response::Middleware
-end
-
-Faraday::Response.register_middleware \
-  my_cool_middleware: MyCoolMiddleware
-
-client = ReamazeAPI.new do |http|
-  http.response :my_cool_middleware
-  http.headers["User-Agent"] = "My Reamaze Client"
+client = ReamazeAPI.new do |faraday|
+  faraday.headers["User-Agent"] = "My Reamaze Client"
+  faraday.response :logger
 end
 ```
 
-[Faraday]: https://github.com/lostisland/faraday
+## Error Handling
 
-### API Errors
-
-By default, ReamazeAPI returns an error Hash for any API response with status
-400-599. For example, the API returns a 404 if you provide an invalid brand
-name:
+By default, ReamazeAPI returns an error Hash for any API response with status 400-599:
 
 ```ruby
-client = ReamazeAPI.new brand: "invalid"
+client = ReamazeAPI.new(brand: "invalid")
 client.articles.all
-# {
-#     :success => false,
-#     :payload => {
-#          :error => "ReamazeAPI::NotFound",
-#        :message => "GET https://invalid.reamaze.com/api/v1/articles: 404"
-#     }
-# }
+# => {
+#      success: false,
+#      payload: {
+#        error: "ReamazeAPI::NotFound",
+#        message: "GET https://invalid.reamaze.com/api/v1/articles: 404"
+#      }
+#    }
 ```
 
-If you would rather raise exceptions:
+To raise exceptions instead:
 
 ```ruby
 ReamazeAPI.config do |c|
   c.exceptions = true
 end
 
-client = ReamazeAPI.new brand: "invalid"
-client.articles.all # raises
-# ReamazeAPI::NotFound: GET https://invalid.reamaze.com/api/v1/articles: 404
-#   ...backtrace
+client.articles.all
+# => raises ReamazeAPI::NotFound
 ```
+
+### Exception Classes
+
+- `ReamazeAPI::Error` - Base error class
+- `ReamazeAPI::ClientError` - HTTP 4xx errors
+- `ReamazeAPI::Forbidden` - HTTP 403 (authentication failure)
+- `ReamazeAPI::NotFound` - HTTP 404 (resource not found)
+- `ReamazeAPI::UnprocessableEntity` - HTTP 422 (validation error)
+- `ReamazeAPI::TooManyRequests` - HTTP 429 (rate limit exceeded)
+- `ReamazeAPI::ServerError` - HTTP 5xx errors
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then,
-run `rake test` to run the tests. You can also run `bin/console` for an
-interactive prompt that will allow you to experiment.
+After checking out the repo, run `bin/setup` to install dependencies. Then run the tests:
 
-To install this gem onto your local machine, run `bundle exec rake install`.
-To release a new version, update the version number in `version.rb`, and then
-run `bundle exec rake release`, which will create a git tag for the version,
-push git commits and tags, and push the `.gem` file to
-[rubygems.org](https://rubygems.org).
+```sh
+bundle exec rake test
+```
+
+Run the linter:
+
+```sh
+bundle exec rubocop
+```
+
+For an interactive console:
+
+```sh
+bin/console
+```
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at
-https://github.com/itspriddle/reamaze_api.
+Bug reports and pull requests are welcome on GitHub at https://github.com/itspriddle/reamaze_api.
 
 ## License
 
-Released under the MIT license:
+Released under the [MIT License](LICENSE).
 
-Copyright (c) 2016 Joshua Priddle <jpriddle@me.com>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Copyright (c) 2016-2025 Joshua Priddle

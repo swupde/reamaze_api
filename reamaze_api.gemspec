@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require_relative "lib/reamaze_api/version"
 
 Gem::Specification.new do |spec|
@@ -7,22 +9,23 @@ Gem::Specification.new do |spec|
   spec.email         = ["jpriddle@me.com"]
   spec.license       = "MIT"
 
-  spec.summary       = %q{Reamaze API client}
-  spec.description   = %q{Reamaze API client}
+  spec.summary       = "Reamaze API client"
+  spec.description   = "A modern Ruby client for the Reamaze API"
   spec.homepage      = "https://github.com/itspriddle/reamaze_api"
 
-  spec.files         = `git ls-files -z`.split("\x0").reject { |f| f.match(%r{\Atest/}) }
-  spec.bindir        = "exe"
-  spec.executables   = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
+  spec.metadata = {
+    "homepage_uri"      => spec.homepage,
+    "source_code_uri"   => spec.homepage,
+    "changelog_uri"     => "#{spec.homepage}/blob/main/CHANGELOG.md",
+    "bug_tracker_uri"   => "#{spec.homepage}/issues",
+    "rubygems_mfa_required" => "true"
+  }
+
+  spec.files         = Dir["lib/**/*", "README.md", "LICENSE", "CHANGELOG.md"]
   spec.require_paths = ["lib"]
 
-  spec.required_ruby_version = ">= 2.3.0"
+  spec.required_ruby_version = ">= 3.1"
 
-  spec.add_dependency 'faraday', '> 2.1'
-  spec.add_dependency 'faraday-net_http_persistent', '~> 2.0'
-
-  spec.add_development_dependency "bundler",     "~> 1.12"
-  spec.add_development_dependency "rake",        "~> 10.0"
-  spec.add_development_dependency "minitest",    "~> 5.9.0"
-  spec.add_development_dependency "rake-tomdoc", "~> 0.0.2"
+  spec.add_dependency "faraday", ">= 2.1", "< 3"
+  spec.add_dependency "faraday-net_http_persistent", "~> 2.0"
 end

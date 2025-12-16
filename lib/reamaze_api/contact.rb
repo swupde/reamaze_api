@@ -1,49 +1,33 @@
+# frozen_string_literal: true
+
 module ReamazeAPI
+  # Contact resource for managing customer contacts.
+  # @see https://www.reamaze.com/api/get_contacts
   class Contact < Resource
-    # Public: Retrieve contacts.
+    # Lists all contacts.
     #
-    # params - Hash of parameters to pass to the API
-    #
-    # API Routes
-    #
-    #   GET /contacts
-    #
-    # See also: https://www.reamaze.com/api/get_contacts
-    #
-    # Returns a Hash.
+    # @param params [Hash] Query parameters
+    # @option params [Boolean] :auto_paginate Fetch all pages automatically
+    # @return [Hash] Response with :success and :payload keys
     def all(params = {})
-      paginate "/contacts", :contacts, params
+      paginate("/contacts", :contacts, params)
     end
 
-    # Public: Create a new contact.
+    # Creates a new contact.
     #
-    # params - Hash of parameters to pass to the API
-    #
-    # API Routes
-    #
-    #   POST /contacts
-    #
-    # See also: https://www.reamaze.com/api/post_contacts
-    #
-    # Returns a Hash.
+    # @param params [Hash] Contact attributes
+    # @return [Hash] Response with :success and :payload keys
     def create(params)
-      post "/contacts", params
+      post("/contacts", params)
     end
 
-    # Public: Update an existing contact.
+    # Updates an existing contact.
     #
-    # slug   - Contact slug (email)
-    # params - Hash of parameters to pass to the API
-    #
-    # API Routes
-    #
-    #   PUT /contacts/{slug}
-    #
-    # See also: https://www.reamaze.com/api/put_contacts
-    #
-    # Returns a Hash.
+    # @param slug [String] Contact slug (email address)
+    # @param params [Hash] Contact attributes to update
+    # @return [Hash] Response with :success and :payload keys
     def update(slug, params)
-      put "/contacts/#{slug}", params
+      put("/contacts/#{slug}", params)
     end
   end
 end
