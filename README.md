@@ -1,8 +1,11 @@
 # ReamazeAPI
 
-[![CI](https://github.com/itspriddle/reamaze_api/actions/workflows/ci.yml/badge.svg)](https://github.com/itspriddle/reamaze_api/actions/workflows/ci.yml)
+[![CI](https://github.com/swupde/reamaze_api/actions/workflows/ci.yml/badge.svg)](https://github.com/swupde/reamaze_api/actions/workflows/ci.yml)
 
 A modern Ruby client for the [Reamaze API](https://www.reamaze.com/api).
+
+> **Note:** This is an actively maintained fork of the archived [itspriddle/reamaze_api](https://github.com/itspriddle/reamaze_api).
+> Modernized for Ruby 3.x with updated dependencies and contemporary Ruby patterns.
 
 ## Requirements
 
@@ -13,19 +16,13 @@ A modern Ruby client for the [Reamaze API](https://www.reamaze.com/api).
 Add this line to your application's Gemfile:
 
 ```ruby
-gem "reamaze_api"
+gem "reamaze_api", github: "swupde/reamaze_api"
 ```
 
 And then execute:
 
 ```sh
 bundle install
-```
-
-Or install it yourself as:
-
-```sh
-gem install reamaze_api
 ```
 
 ## Usage
@@ -178,10 +175,14 @@ bin/console
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/itspriddle/reamaze_api.
+Bug reports and pull requests are welcome on GitHub at https://github.com/swupde/reamaze_api.
+
+## Credits
+
+Originally created by [Joshua Priddle](https://github.com/itspriddle). This fork is maintained by [swupde](https://github.com/swupde).
 
 ## License
 
 Released under the [MIT License](LICENSE).
 
-Copyright (c) 2016-2025 Joshua Priddle
+Copyright (c) 2016 Joshua Priddle, 2025 swupde

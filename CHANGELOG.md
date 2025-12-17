@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2025-01-16
 
+This release marks the modernization of the fork from the archived [itspriddle/reamaze_api](https://github.com/itspriddle/reamaze_api).
+
 ### Changed
 
 - **BREAKING:** Requires Ruby 3.1 or later
@@ -30,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Legacy Ruby 2.x compatibility code
 - Commented-out/dead code
 
-## [0.8.8] - Previous
+## [0.8.8] - Previous (archived upstream)
 
-- Legacy version supporting Ruby 2.3+
+- Final version from original [itspriddle/reamaze_api](https://github.com/itspriddle/reamaze_api)
+- Supported Ruby 2.3+

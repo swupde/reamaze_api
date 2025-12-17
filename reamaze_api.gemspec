@@ -5,13 +5,13 @@ require_relative "lib/reamaze_api/version"
 Gem::Specification.new do |spec|
   spec.name          = "reamaze_api"
   spec.version       = ReamazeAPI::VERSION
-  spec.authors       = ["Joshua Priddle"]
+  spec.authors       = ["Joshua Priddle", "swupde"]
   spec.email         = ["jpriddle@me.com"]
   spec.license       = "MIT"
 
   spec.summary       = "Reamaze API client"
-  spec.description   = "A modern Ruby client for the Reamaze API"
-  spec.homepage      = "https://github.com/itspriddle/reamaze_api"
+  spec.description   = "A modern Ruby client for the Reamaze API. Fork of the archived itspriddle/reamaze_api."
+  spec.homepage      = "https://github.com/swupde/reamaze_api"
 
   spec.metadata = {
     "homepage_uri"      => spec.homepage,
